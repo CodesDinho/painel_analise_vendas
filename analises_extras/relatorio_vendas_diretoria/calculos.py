@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 
@@ -10,12 +10,8 @@ PERIODOS_PERMITIDOS = (1, 3, 6, 12)
 
 
 def data_limite_disponivel(hoje: date) -> date:
-    """Retorna o dia 20 mais recente disponível para o relatório."""
-    if hoje.day >= 20:
-        return date(hoje.year, hoje.month, 20)
-    if hoje.month == 1:
-        return date(hoje.year - 1, 12, 20)
-    return date(hoje.year, hoje.month - 1, 20)
+    """Retorna ontem, evitando consultar o dia corrente ainda incompleto."""
+    return hoje - timedelta(days=1)
 
 
 def periodo_padrao(hoje: date) -> tuple[date, date]:
@@ -40,7 +36,7 @@ def validar_periodo(inicio: date, fim: date, hoje: date) -> str | None:
     if inicio > fim:
         return "A data inicial não pode ser posterior à data final."
     if fim > data_limite_disponivel(hoje):
-        return "A data final não pode ultrapassar o dia 20 mais recente disponível."
+        return "A data final não pode ultrapassar ontem."
     if quantidade_meses(inicio, fim) > MAX_MESES_DETALHADOS:
         return "A consulta e a exportação detalhadas estão limitadas a 12 meses."
     return None

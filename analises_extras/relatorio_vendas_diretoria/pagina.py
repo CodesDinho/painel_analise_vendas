@@ -77,9 +77,11 @@ def render_relatorio_vendas_diretoria() -> None:
     d1, d2, d3, d4 = st.columns([1, 1, 1.05, 1.35])
     inicio = d1.date_input(
         "Data inicial", key="rvd_data_inicio", max_value=data_limite_disponivel(date.today()),
+        format="DD/MM/YYYY",
     )
     fim = d2.date_input(
         "Data final", key="rvd_data_fim", max_value=data_limite_disponivel(date.today()),
+        format="DD/MM/YYYY",
     )
     d3.markdown("<div style='height:1.55rem'></div>", unsafe_allow_html=True)
     incluir_tipo_48 = d3.checkbox(

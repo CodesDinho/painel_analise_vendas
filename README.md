@@ -65,7 +65,8 @@ mês, tipo de estabelecimento, equipe, fornecedor e produto. O usuário autoriza
 ou 12 meses após visualizar os tempos medidos; 6 e 12 meses exigem confirmação adicional. Venda
 líquida, margem bruta e bonificações estão confirmadas. Na VCT, a distorção conhecida da margem
 causada pelas verbas é aceita e o relatório deve ser enviado assim; as bonificações permanecem na
-base para reduzir a margem.
+base para reduzir a margem. As datas são exibidas em `DD/MM/YYYY`, podem avançar até o dia anterior
+e a exportação em streaming suporta períodos anuais sem manter todas as células na memória.
 
 ### Auditoria de combos
 

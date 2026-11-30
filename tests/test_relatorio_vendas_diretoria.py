@@ -22,16 +22,16 @@ class RelatorioVendasDiretoriaTest(unittest.TestCase):
         self.assertIn("topsystem_silver.pedidos_48", SQL_RELATORIO)
         self.assertIn("WHERE @incluir_tipo_48", SQL_RELATORIO)
 
-    def test_periodo_padrao_usa_dia_20_mais_recente(self):
-        self.assertEqual(periodo_padrao(date(2026, 11, 27)), (date(2026, 11, 1), date(2026, 11, 20)))
-        self.assertEqual(data_limite_disponivel(date(2026, 11, 10)), date(2026, 10, 20))
+    def test_periodo_padrao_termina_ontem(self):
+        self.assertEqual(periodo_padrao(date(2026, 11, 27)), (date(2026, 11, 1), date(2026, 11, 26)))
+        self.assertEqual(data_limite_disponivel(date(2026, 11, 10)), date(2026, 11, 9))
 
     def test_periodos_autorizaveis_e_limite_de_doze_meses(self):
-        self.assertEqual(periodo_por_meses(date(2026, 11, 27), 6), (date(2026, 6, 1), date(2026, 11, 20)))
-        self.assertEqual(periodo_por_meses(date(2026, 11, 27), 12), (date(2025, 12, 1), date(2026, 11, 20)))
-        erro = validar_periodo(date(2025, 11, 1), date(2026, 11, 20), date(2026, 11, 27))
+        self.assertEqual(periodo_por_meses(date(2026, 11, 27), 6), (date(2026, 6, 1), date(2026, 11, 26)))
+        self.assertEqual(periodo_por_meses(date(2026, 11, 27), 12), (date(2025, 12, 1), date(2026, 11, 26)))
+        erro = validar_periodo(date(2025, 11, 1), date(2026, 11, 26), date(2026, 11, 27))
         self.assertIn("12 meses", erro)
-        self.assertIsNone(validar_periodo(date(2025, 12, 1), date(2026, 11, 20), date(2026, 11, 27)))
+        self.assertIsNone(validar_periodo(date(2025, 12, 1), date(2026, 11, 26), date(2026, 11, 27)))
 
     def test_datas_livres_respeitam_volume_autorizado(self):
         self.assertIsNone(validar_periodo_autorizado(date(2024, 1, 1), date(2024, 12, 31), 12))
