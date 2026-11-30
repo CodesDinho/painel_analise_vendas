@@ -114,14 +114,15 @@ def render_relatorio_vendas_diretoria() -> None:
             <div style="line-height:1.35">
             <div style="background:#C6E0B4;padding:7px;border-radius:5px;margin-bottom:5px">
             <b>Confirmado — Venda Líquida:</b> corresponde ao <code>valor_total</code>.</div>
-            <div style="background:#F4B183;padding:7px;border-radius:5px;margin-bottom:5px">
-            <b>Validar — Margem Bruta (%):</b> campo identificado em
+            <div style="background:#C6E0B4;padding:7px;border-radius:5px;margin-bottom:5px">
+            <b>Confirmado — Margem Bruta (%):</b> campo identificado em
             <code>VIEW_ITEMPEDIDO.MARGEMBRUTA</code>. Todas as filiais ativas usam custo bruto;
             o agregado aplica <code>((SUM(venda) / SUM(custo total)) - 1) × 100</code>.
-            Validar uma amostra com o relatório TOP.</div>
-            <div style="background:#F4B183;padding:7px;border-radius:5px;margin-bottom:5px">
-            <b>A verificar — Bonificações:</b> permanecem na base e reduzem a margem conforme
-            valor e custo registrados; o tratamento definitivo ainda precisa ser confirmado.</div>
+            Para a VCT, a distorção conhecida causada pelas verbas é aceita e o relatório deve ser
+            enviado assim.</div>
+            <div style="background:#C6E0B4;padding:7px;border-radius:5px;margin-bottom:5px">
+            <b>Confirmado — Bonificações:</b> permanecem na base e reduzem a margem conforme
+            valor e custo registrados.</div>
             <div style="background:#C6E0B4;padding:7px;border-radius:5px;margin-bottom:5px">
             <b>Confirmado — Devoluções:</b> não entram; a origem considerada contém somente vendas.</div>
             <div style="background:#D9E1F2;padding:7px;border-radius:5px;margin-bottom:5px">
@@ -192,7 +193,7 @@ def render_relatorio_vendas_diretoria() -> None:
     m1.metric("Linhas agregadas", f"{resumo['linhas']:,}".replace(",", "."))
     m2.metric("Quantidade", f"{resumo['quantidade']:,.0f}".replace(",", "."))
     m3.metric("Venda líquida", _moeda(float(resumo["venda"])))
-    m4.metric("🟠 Margem bruta (%) — validar", f"{float(resumo['margem_pct']):,.2f}%".replace(",", "X").replace(".", ",").replace("X", "."))
+    m4.metric("Margem bruta (%)", f"{float(resumo['margem_pct']):,.2f}%".replace(",", "X").replace(".", ",").replace("X", "."))
     exibicao = dados.drop(columns=["nome_filial", "custo_total"], errors="ignore").rename(columns={
         "filial": "Filial", "mes": "Mês", "ano": "Ano",
         "tipo_estabelecimento": "Tipo Estab.",
@@ -201,14 +202,14 @@ def render_relatorio_vendas_diretoria() -> None:
         "fornecedor": "Fornecedor", "nome_fornecedor": "Nome Fornecedor",
         "produto": "Produto", "nome_produto": "Nome Produto", "qtde": "Qtde",
         "venda_liquida": "Venda Líquida",
-        "margem_bruta": "🟠 Margem Bruta (%) — validar",
+        "margem_bruta": "Margem Bruta (%)",
     })
     st.dataframe(
         exibicao, hide_index=True, use_container_width=True,
         column_config={
             "Qtde": st.column_config.NumberColumn(format="%.0f"),
             "Venda Líquida": st.column_config.NumberColumn(format="R$ %.2f"),
-            "🟠 Margem Bruta (%) — validar": st.column_config.NumberColumn(format="%.2f%%"),
+            "Margem Bruta (%)": st.column_config.NumberColumn(format="%.2f%%"),
         },
     )
     if st.button("Preparar exportação Excel", key="rvd_preparar_excel"):

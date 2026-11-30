@@ -16,9 +16,8 @@ COLUNAS_EXCEL = {
     "fornecedor": "Fornecedor", "nome_fornecedor": "Nome Fornecedor",
     "produto": "Produto", "nome_produto": "Nome Produto", "qtde": "Qtde",
     "venda_liquida": "Venda Líquida",
-    "margem_bruta": "Margem Bruta (%) — VALIDAR",
+    "margem_bruta": "Margem Bruta (%)",
 }
-LARANJA = "F4B183"
 VERDE = "C6E0B4"
 CINZA = "D9E1F2"
 VERMELHO = "F4CCCC"
@@ -32,18 +31,18 @@ def exportar_excel(dados: pd.DataFrame, incluir_tipo_48: bool = False) -> bytes:
         {"Indicador": "Linhas detalhadas", "Valor": resumo["linhas"]},
         {"Indicador": "Quantidade", "Valor": resumo["quantidade"]},
         {"Indicador": "Venda líquida", "Valor": resumo["venda"]},
-        {"Indicador": "Margem bruta (%) — VALIDAR", "Valor": resumo["margem_pct"]},
+        {"Indicador": "Margem bruta (%)", "Valor": resumo["margem_pct"]},
         {"Indicador": "Pedidos tipo 48", "Valor": "INCLUÍDOS" if incluir_tipo_48 else "EXCLUÍDOS"},
     ])
     regras = pd.DataFrame([
         {"Status": "CONFIRMADO", "Tema": "Venda Líquida",
          "Regra aplicada / observação": "Valor total é considerado venda líquida: SUM(valor_total)."},
-        {"Status": "VALIDAR", "Tema": "Margem Bruta",
+        {"Status": "CONFIRMADO", "Tema": "Margem Bruta",
          "Regra aplicada / observação":
-         "Campo identificado: VIEW_ITEMPEDIDO.MARGEMBRUTA. Como todas as filiais ativas usam custo bruto, o agregado aplica ((SUM(venda) / SUM(custo total)) - 1) × 100. Validar uma amostra com o relatório TOP."},
-        {"Status": "A VERIFICAR", "Tema": "Bonificações",
+         "Campo identificado: VIEW_ITEMPEDIDO.MARGEMBRUTA. Como todas as filiais ativas usam custo bruto, o agregado aplica ((SUM(venda) / SUM(custo total)) - 1) × 100. Para a VCT, a distorção conhecida causada pelas verbas é aceita e o relatório deve ser enviado assim."},
+        {"Status": "CONFIRMADO", "Tema": "Bonificações",
          "Regra aplicada / observação":
-         "Permanecem na base e reduzem a margem conforme valor e custo registrados; tratamento definitivo pendente."},
+         "Permanecem na base e reduzem a margem conforme valor e custo registrados."},
         {"Status": "CONFIRMADO", "Tema": "Devoluções",
          "Regra aplicada / observação": "Não entram no relatório; a origem considerada contém somente vendas."},
         {"Status": "INFORMATIVO", "Tema": "Impostos",
@@ -68,21 +67,13 @@ def exportar_excel(dados: pd.DataFrame, incluir_tipo_48: bool = False) -> bytes:
                 largura = min(max(len(str(c.value or "")) for c in coluna[:200]) + 2, 45)
                 planilha.column_dimensions[letra].width = max(largura, 12)
         ws_dados = writer.book["Dados"]
-        for titulo in ("Venda Líquida", "Margem Bruta (%) — VALIDAR"):
+        for titulo in ("Venda Líquida", "Margem Bruta (%)"):
             indice = list(COLUNAS_EXCEL.values()).index(titulo) + 1
-            if titulo.startswith("Margem"):
-                ws_dados.cell(1, indice).fill = PatternFill("solid", fgColor=LARANJA)
             for coluna in ws_dados.iter_cols(min_col=indice, max_col=indice, min_row=2):
                 for celula in coluna:
                     celula.number_format = '0.00"%"' if titulo.startswith("Margem") else 'R$ #,##0.00'
-        ws_resumo = writer.book["Resumo"]
-        for linha in ws_resumo.iter_rows():
-            if any("VALIDAR" in str(c.value or "").upper() for c in linha):
-                for celula in linha:
-                    celula.fill = PatternFill("solid", fgColor=LARANJA)
         ws_regras = writer.book["Regras_e_escopo"]
-        cores = {"CONFIRMADO": VERDE, "A VERIFICAR": LARANJA, "VALIDAR": LARANJA,
-                 "INFORMATIVO": CINZA, "ALERTA": VERMELHO}
+        cores = {"CONFIRMADO": VERDE, "INFORMATIVO": CINZA, "ALERTA": VERMELHO}
         for linha in ws_regras.iter_rows(min_row=2):
             cor = cores.get(str(linha[0].value), CINZA)
             for celula in linha:

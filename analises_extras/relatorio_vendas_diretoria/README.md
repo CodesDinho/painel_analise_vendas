@@ -17,12 +17,12 @@ na tela, no nome do arquivo e no Excel.
 - **Venda Líquida:** confirmada como `SUM(vendas.valor_total)`.
 - **Margem Bruta (%):** o campo oficial foi localizado em `VIEW_ITEMPEDIDO.MARGEMBRUTA`. Como todas
   as filiais ativas usam custo bruto, o agregado aplica
-  `((SUM(valor_total) / SUM(valor_custo * quantidade)) - 1) * 100`. O resultado ainda deve ser
-  validado contra uma amostra do relatório TOP.
-- **Bonificações:** permanecem na base e reduzem a margem; o tratamento definitivo está a verificar.
+  `((SUM(valor_total) / SUM(valor_custo * quantidade)) - 1) * 100`. Para a VCT, a distorção conhecida
+  causada pelas verbas foi aceita pela Diretoria e o relatório deve ser enviado assim.
+- **Bonificações:** permanecem na base e reduzem a margem, conforme confirmado pela Diretoria.
 - **Devoluções:** não entram; a origem considerada contém somente vendas.
 - **Impostos:** não há dedução ou tratamento adicional.
 - **Pedidos tipo 48:** excluídos por padrão; a inclusão opcional exibe um alerta por poder afetar a
   leitura da margem.
 
-A margem e as bonificações permanecem destacadas em laranja até a validação final.
+A margem e as bonificações estão confirmadas e não possuem pendência de definição.

@@ -49,7 +49,7 @@ class RelatorioVendasDiretoriaTest(unittest.TestCase):
         self.assertEqual(resumo["margem"], 80.0)
         self.assertEqual(resumo["margem_pct"], 25.0)
 
-    def test_excel_destaca_campos_pendentes(self):
+    def test_excel_registra_regras_confirmadas(self):
         linha = {"filial": 1, "nome_filial": "Filial", "mes": 1, "ano": 2026,
                  "tipo_estabelecimento": 21, "nome_tipo_estabelecimento": "Tipo",
                  "equipe": 1, "nome_equipe": "Equipe", "fornecedor": 2,
@@ -60,10 +60,16 @@ class RelatorioVendasDiretoriaTest(unittest.TestCase):
         ws = wb["Dados"]
         cabecalhos = [c.value for c in ws[1]]
         self.assertNotIn("Nome Filial", cabecalhos)
-        margem = ws.cell(1, cabecalhos.index("Margem Bruta (%) — VALIDAR") + 1)
-        self.assertEqual(margem.fill.fgColor.rgb[-6:], "F4B183")
+        self.assertIn("Margem Bruta (%)", cabecalhos)
+        self.assertFalse(any("VALIDAR" in str(cabecalho).upper() for cabecalho in cabecalhos))
         self.assertIn("Regras_e_escopo", wb.sheetnames)
         self.assertEqual(wb["Regras_e_escopo"].max_row, 7)
+        regras = [[celula.value for celula in linha] for linha in wb["Regras_e_escopo"].iter_rows()]
+        self.assertIn(["CONFIRMADO", "Bonificações",
+                       "Permanecem na base e reduzem a margem conforme valor e custo registrados."], regras)
+        margem_regra = next(linha for linha in regras if linha[1] == "Margem Bruta")
+        self.assertEqual(margem_regra[0], "CONFIRMADO")
+        self.assertIn("VCT", margem_regra[2])
 
     def test_excel_registra_inclusao_do_tipo_48(self):
         linha = {"filial": 1, "nome_filial": "Filial", "mes": 1, "ano": 2026,
