@@ -1,6 +1,6 @@
 services:
   painel-analise-vendas:
-    image: ${PAINEL_ANALISE_VENDAS_IMAGE:-ghcr.io/codesdinho/painel-analise-vendas:sha-73ed1dc95f3af3eb7388de74ea4300e3ec309396}
+    image: ${PAINEL_ANALISE_VENDAS_IMAGE:-ghcr.io/codesdinho/painel-analise-vendas:sha-9e7a4bfd33abbccadeb6191619a00cb81144aa00}
     container_name: painel-analise-vendas
     restart: unless-stopped
     environment:
