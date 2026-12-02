@@ -6,6 +6,7 @@ from typing import Callable
 from .pernod_reembolso import render_analise_pernod_reembolso
 from .auditoria_combos import render_auditoria_combos
 from .relatorio_vendas_diretoria import render_relatorio_vendas_diretoria
+from .vendedores_afv import render_vendedores_afv
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,12 @@ ANALISES_EXTRAS: tuple[AnaliseExtra, ...] = (
         titulo="Relatório de vendas — Diretoria",
         destino="12. Relatório de vendas — Diretoria",
         renderizar=render_relatorio_vendas_diretoria,
+    ),
+    AnaliseExtra(
+        chave="vendedores_afv",
+        titulo="Vendedores ativos — Força de vendas",
+        destino="13. Vendedores ativos — Força de vendas",
+        renderizar=render_vendedores_afv,
     ),
 )
 

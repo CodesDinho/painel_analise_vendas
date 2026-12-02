@@ -68,6 +68,11 @@ causada pelas verbas é aceita e o relatório deve ser enviado assim; as bonific
 base para reduzir a margem. As datas são exibidas em `DD/MM/YYYY`, podem avançar até o dia anterior
 e a exportação em streaming suporta períodos anuais sem manter todas as células na memória.
 
+O menu **Vendedores ativos — Força de vendas** consulta no Firebird os vendedores ativos marcados
+para exportação, suas equipes e o limite de quantidade de pedidos para envio configurado por filial.
+As equipes 10, 11, 29, 34, 35, 36, 37, 38, 39, 43, 44 e 46 são excluídas. A quantidade é exibida e
+exportada como número, permitindo ordenar e resumir corretamente os maiores valores.
+
 ### Auditoria de combos
 
 O menu **Auditoria de combos** consome, em modo somente leitura, os resultados estruturados da API
