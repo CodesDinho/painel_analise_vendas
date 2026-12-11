@@ -21,7 +21,7 @@ from analises_extras.relatorios_everson.produtos_complemento import (
     REGRAS_R9, consultar_produtos, consultar_tabelas_preco, preparar_produtos,
 )
 from analises_extras.vendedores_carteira.calculos import (
-    historico_indisponivel, normalizar_posicao_atual,
+    historico_indisponivel, normalizar_posicao_atual, preparar_entrega_r3,
 )
 from analises_extras.vendedores_carteira.consultas import consultar_posicao_atual
 from analises_extras.vendedores_carteira.pagina import REGRAS_R3
@@ -84,7 +84,7 @@ def gerar(pasta: Path, inicio: date, fim: date) -> Path:
         dataframe_regras(CONFIGURACOES["cadastro_clientes"].regras), registros, "Regras documentadas",
     )
 
-    vendedores = normalizar_posicao_atual(consultar_posicao_atual())
+    vendedores = preparar_entrega_r3(normalizar_posicao_atual(consultar_posicao_atual()))
     salvar(pasta, f"R3_vendedores_carteira_{fim:%Y%m%d}.csv", vendedores, registros, "Top System")
     salvar(
         pasta, f"R3_historico_equipes_{inicio:%Y%m%d}_{fim:%Y%m%d}.csv",

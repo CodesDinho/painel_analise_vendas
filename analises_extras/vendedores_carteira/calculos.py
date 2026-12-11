@@ -38,12 +38,36 @@ def normalizar_posicao_atual(dados: pd.DataFrame) -> pd.DataFrame:
     resultado["data_admissao"] = pd.to_datetime(
         resultado["data_admissao"], errors="coerce",
     ).dt.date
+    resultado["data_cadastro_top"] = pd.to_datetime(
+        resultado["data_cadastro_top"], errors="coerce",
+    ).dt.date
     resultado["data_desligamento"] = pd.to_datetime(
         resultado["data_desligamento"], errors="coerce",
     ).dt.date
     for coluna in ("numero_rotas", "numero_clientes_carteira"):
         resultado[coluna] = pd.to_numeric(resultado[coluna], errors="coerce").fillna(0).astype(int)
     return resultado
+
+
+def preparar_entrega_r3(dados: pd.DataFrame) -> pd.DataFrame:
+    """Produz o contrato solicitado sem apresentar aproximações como dados confirmados."""
+    resultado = dados.copy()
+    resultado["equipe_codigo_nome"] = resultado.apply(
+        lambda linha: (
+            f"{int(linha['codigo_equipe'])} · {linha['nome_equipe']}"
+            if pd.notna(linha["codigo_equipe"]) else ""
+        ),
+        axis=1,
+    )
+    colunas = [
+        "codigo_vendedor", "nome", "cargo", "vinculo", "equipe_codigo_nome",
+        "codigo_coordenador", "codigo_gerente", "filial", "data_admissao",
+        "data_desligamento", "numero_rotas", "numero_clientes_carteira",
+        "data_cadastro_top",
+    ]
+    return resultado[colunas].rename(columns={
+        "equipe_codigo_nome": "equipe_codigo_nome",
+    })
 
 
 def historico_indisponivel() -> pd.DataFrame:

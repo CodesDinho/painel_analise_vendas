@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analises_extras.registro import ANALISES_EXTRAS, RELATORIOS_DIRETORIA, obter_analise_extra
 from analises_extras.vendedores_carteira.calculos import (
     filtrar_posicao, historico_indisponivel, inicio_periodo_por_meses,
-    normalizar_posicao_atual,
+    normalizar_posicao_atual, preparar_entrega_r3,
 )
 from analises_extras.vendedores_carteira.consultas import SQL_POSICAO_ATUAL
 from analises_extras.vendedores_carteira.exportacoes import exportar_vendedores_carteira
@@ -28,6 +28,7 @@ class VendedoresCarteiraTest(unittest.TestCase):
                 "codigo_coordenador": 1890, "nome_coordenador": "Coord",
                 "codigo_gerente": 1001, "nome_gerente": "Gerente", "filial": 4,
                 "data_admissao": date(2023, 2, 1), "data_desligamento": None,
+                "data_cadastro_top": date(2023, 2, 1),
                 "numero_rotas": 5, "numero_clientes_carteira": 182,
             },
             {
@@ -37,6 +38,7 @@ class VendedoresCarteiraTest(unittest.TestCase):
                 "codigo_coordenador": None, "nome_coordenador": None,
                 "codigo_gerente": 1001, "nome_gerente": "Gerente", "filial": 4,
                 "data_admissao": date(2022, 1, 1), "data_desligamento": None,
+                "data_cadastro_top": date(2022, 1, 1),
                 "numero_rotas": 0, "numero_clientes_carteira": 10,
             },
         ])
@@ -56,6 +58,8 @@ class VendedoresCarteiraTest(unittest.TestCase):
         ):
             self.assertIn(trecho, SQL_POSICAO_ATUAL)
         self.assertIn("S.FILIAL IN (3, 4, 5, 6, 7, 8, 9)", SQL_POSICAO_ATUAL)
+        self.assertIn("F.DATA AS DATA_CADASTRO_TOP", SQL_POSICAO_ATUAL)
+        self.assertIn("CAST(NULL AS DATE) AS DATA_ADMISSAO", SQL_POSICAO_ATUAL)
 
     def test_normalizacao_e_filtros(self):
         dados = normalizar_posicao_atual(self.brutos)
@@ -63,6 +67,10 @@ class VendedoresCarteiraTest(unittest.TestCase):
         self.assertEqual(dados.iloc[0]["vinculo"], "NÃO DISPONÍVEL NO TOP")
         filtrados = filtrar_posicao(dados, busca="maria", equipes=[2], cargos=["COORDENADOR"])
         self.assertEqual(filtrados["codigo_vendedor"].tolist(), [2052])
+        entrega = preparar_entrega_r3(dados)
+        self.assertIn("equipe_codigo_nome", entrega.columns)
+        self.assertEqual(entrega.iloc[0]["equipe_codigo_nome"], "1 · MC PILS")
+        self.assertNotIn("cargo_origem", entrega.columns)
 
     def test_periodo_maximo_e_exportacao(self):
         self.assertEqual(inicio_periodo_por_meses(date(2026, 12, 11), 12), date(2026, 1, 1))

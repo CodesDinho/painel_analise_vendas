@@ -109,7 +109,7 @@ Streamlit/Arrow; indicadores, filtros e exportação continuam considerando todo
 O grupo **Relatórios Diretoria** reúne a Central de vendas e o relatório **Vendedores e carteira**.
 Este último apresenta a posição comercial atual, hierarquia, filial, rotas e quantidade de clientes
 ativos vinculados, com seleção de movimentações limitada a 12 meses. Vínculo empregatício, data de
-desligamento e histórico de trocas de equipe permanecem identificados como indisponíveis até que a
+admissão, desligamento e histórico de trocas de equipe permanecem identificados como indisponíveis até que a
 T.I. defina uma origem auditável no Top System.
 
 O mesmo grupo também contém os relatórios **R1 Vendas por cliente × produto × mês**, **R2 Cadastro de
@@ -140,6 +140,8 @@ datas `AAAA-MM-DD`, códigos como texto e arquivo de regras. O utilitário
 `scripts/gerar_relatorios_diretoria.py` materializa a carga completa em `relatorios/`, dividindo R1
 e R4 por mês e gerando manifesto com quantidade de linhas, tamanho e SHA-256. Essa pasta é ignorada
 pelo Git e deve ser repassada somente pelo canal operacional autorizado.
+O escopo final, as ressalvas de fonte e a numeração oficial estão consolidados em
+[`docs/ESCOPO_CONSOLIDADO_RELATORIOS_DIRETORIA.md`](docs/ESCOPO_CONSOLIDADO_RELATORIOS_DIRETORIA.md).
 
 ## Dados e cache
 

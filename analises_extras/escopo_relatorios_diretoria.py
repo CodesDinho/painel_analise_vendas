@@ -30,7 +30,7 @@ RELATORIOS = [
         "Grão": "Vendedor na posição atual; histórico em fonte separada",
         "Período": "Posição atual + movimentações desde 01/01/2024",
         "Prioridade": "Alta", "Prazo sugerido": "04/12/2026", "Frequência": "Mensal",
-        "Observação": "Sem fonte auditável para vínculo, desligamento, vagas e trocas de equipe",
+        "Observação": "Sem fonte auditável para vínculo, admissão, desligamento, vagas e trocas de equipe",
         "Responsável T.I.": "A definir", "Status": "Parcial", "Data de entrega": "",
     },
     {

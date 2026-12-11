@@ -6,8 +6,8 @@ import pandas as pd
 import streamlit as st
 
 from .calculos import (
-    filtrar_posicao, historico_indisponivel, inicio_periodo_por_meses,
-    normalizar_posicao_atual,
+    filtrar_posicao, historico_indisponivel,
+    normalizar_posicao_atual, preparar_entrega_r3,
 )
 from .consultas import consultar_posicao_atual
 from .exportacoes import exportar_vendedores_carteira, exportar_vendedores_csv
@@ -17,7 +17,8 @@ PREFIXO = "vendedores_carteira"
 REGRAS_R3 = (
     "Somente profissionais comerciais ativos das filiais 3 a 9.",
     "A posição atual inclui hierarquia, rotas e clientes ativos vinculados.",
-    "Vínculo CLT/PJ, desligamento, vagas abertas e trocas de equipe não possuem fonte auditável identificada.",
+    "FUNCIONARIO.DATA é data de cadastro no Top e não é apresentada como data de admissão.",
+    "Vínculo CLT/PJ, admissão, desligamento, vagas abertas e trocas de equipe não possuem fonte auditável identificada.",
     "O histórico é entregue vazio, com cabeçalho, até a definição da fonte.",
 )
 
@@ -37,22 +38,16 @@ def render_vendedores_carteira() -> None:
         st.markdown(
             "**Grão:** uma linha por vendedor na posição atual, com histórico de trocas de equipe "
             "em aba separada.  \n"
-            "**Período:** posição atual e movimentações no intervalo autorizado, limitado a 12 meses.  \n"
+            "**Período:** posição atual; histórico solicitado desde 01/01/2024 em arquivo separado.  \n"
             "**Filiais:** somente 3, 4, 5, 6, 7, 8 e 9.  \n"
             "**Disponível no Top:** código, nome, cargo, equipe, coordenador, gerente, filial, data "
-            "cadastral, número de rotas e clientes ativos vinculados.  \n"
-            "**Pendente de origem:** vínculo CLT/PJ, data de desligamento e histórico de trocas de equipe."
+            "cadastral no Top, número de rotas e clientes ativos vinculados.  \n"
+            "**Pendente de origem:** vínculo CLT/PJ, admissão, desligamento, vagas e histórico de trocas de equipe."
         )
-
-    periodo1, periodo2 = st.columns([1, 3])
-    meses = periodo1.radio(
-        "Meses de movimentações", [1, 3, 6, 12], horizontal=True,
-        key=f"{PREFIXO}_meses",
-    )
     fim = date.today()
-    inicio = inicio_periodo_por_meses(fim, meses)
-    periodo2.info(
-        f"Posição atual + movimentações de {inicio:%d/%m/%Y} a {fim:%d/%m/%Y}. "
+    inicio = date(2024, 1, 1)
+    st.info(
+        f"Posição atual em {fim:%d/%m/%Y}. Histórico solicitado de 01/01/2024 a {fim:%d/%m/%Y}: "
         "O histórico permanece vazio até a T.I. definir uma fonte auditável."
     )
 
@@ -100,13 +95,15 @@ def render_vendedores_carteira() -> None:
         key=f"{PREFIXO}_cargos", placeholder="Todos",
     )
     filtrados = filtrar_posicao(dados, busca, equipes, cargos)
-    exibicao = filtrados.drop(columns=["cargo_origem"], errors="ignore").rename(columns={
+    entrega = preparar_entrega_r3(filtrados)
+    exibicao = entrega.rename(columns={
         "codigo_vendedor": "Cód. vendedor", "nome": "Nome", "cargo": "Cargo",
-        "vinculo": "Vínculo", "codigo_equipe": "Cód. equipe", "nome_equipe": "Equipe",
-        "codigo_coordenador": "Cód. coordenador", "nome_coordenador": "Coordenador",
-        "codigo_gerente": "Cód. gerente", "nome_gerente": "Gerente", "filial": "Filial",
-        "data_admissao": "Data de admissão/cadastro", "data_desligamento": "Data de desligamento",
+        "vinculo": "Vínculo", "equipe_codigo_nome": "Equipe (cód. e nome)",
+        "codigo_coordenador": "Coordenador (cód.)",
+        "codigo_gerente": "Gerente (cód.)", "filial": "Filial",
+        "data_admissao": "Data de admissão", "data_desligamento": "Data de desligamento",
         "numero_rotas": "Nº de rotas", "numero_clientes_carteira": "Nº de clientes na carteira",
+        "data_cadastro_top": "Data de cadastro no Top",
     })
     st.write(f"**{len(exibicao):,} linha(s)**".replace(",", "."))
     st.dataframe(exibicao, hide_index=True, use_container_width=True, height=520)
@@ -125,7 +122,7 @@ def render_vendedores_carteira() -> None:
     )
     st.download_button(
         "Baixar pacote CSV",
-        data=exportar_vendedores_csv(filtrados, historico, REGRAS_R3, fim),
+        data=exportar_vendedores_csv(entrega, historico, REGRAS_R3, fim),
         file_name=f"R3_vendedores_carteira_{fim:%Y%m%d}_csv.zip",
         mime="application/zip", key=f"{PREFIXO}_csv", use_container_width=True,
     )
