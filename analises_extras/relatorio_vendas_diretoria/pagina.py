@@ -7,7 +7,7 @@ import streamlit as st
 
 from .calculos import (
     calcular_resumo, data_limite_disponivel, periodo_por_meses,
-    quantidade_meses, validar_periodo, validar_periodo_autorizado,
+    paginar_dataframe, quantidade_meses, validar_periodo, validar_periodo_autorizado,
 )
 from .consultas import consultar_relatorio
 from .exportacoes import exportar_excel
@@ -196,7 +196,30 @@ def render_relatorio_vendas_diretoria() -> None:
     m2.metric("Quantidade", f"{resumo['quantidade']:,.0f}".replace(",", "."))
     m3.metric("Venda líquida", _moeda(float(resumo["venda"])))
     m4.metric("Margem bruta (%)", f"{float(resumo['margem_pct']):,.2f}%".replace(",", "X").replace(".", ",").replace("X", "."))
-    exibicao = dados.drop(columns=["nome_filial", "custo_total"], errors="ignore").rename(columns={
+    navegacao1, navegacao2, navegacao3 = st.columns([1, 1, 3])
+    linhas_por_pagina = navegacao1.selectbox(
+        "Linhas por página", options=[100, 250, 500, 1000], index=2,
+        key="rvd_linhas_por_pagina",
+    )
+    total_paginas = max(1, (len(dados) + linhas_por_pagina - 1) // linhas_por_pagina)
+    pagina_atual = min(int(st.session_state.get("rvd_pagina", 1)), total_paginas)
+    if st.session_state.get("rvd_pagina") != pagina_atual:
+        st.session_state["rvd_pagina"] = pagina_atual
+    pagina = navegacao2.number_input(
+        "Página", min_value=1, max_value=total_paginas, step=1, key="rvd_pagina",
+    )
+    dados_pagina, total_paginas = paginar_dataframe(dados, int(pagina), linhas_por_pagina)
+    primeiro = (int(pagina) - 1) * linhas_por_pagina + 1
+    ultimo = min(int(pagina) * linhas_por_pagina, len(dados))
+    texto_paginacao = (
+        f"Exibindo {primeiro:,}–{ultimo:,} de {len(dados):,} linhas "
+        f"(página {int(pagina):,} de {total_paginas:,}). "
+        "A exportação Excel inclui todo o resultado filtrado."
+    ).replace(",", ".")
+    navegacao3.caption(texto_paginacao)
+    exibicao = dados_pagina.drop(
+        columns=["nome_filial", "custo_total"], errors="ignore",
+    ).rename(columns={
         "filial": "Filial", "mes": "Mês", "ano": "Ano",
         "tipo_estabelecimento": "Tipo Estab.",
         "nome_tipo_estabelecimento": "Nome Tipo Estabelecimento",

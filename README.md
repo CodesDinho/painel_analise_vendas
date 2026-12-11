@@ -103,6 +103,9 @@ Em produção, somente o serviço do Painel deve ingressar na rede Docker extern
 host. A consulta geral percorre todas as páginas antes de apresentar ou salvar o resultado; se uma
 página falhar, apenas um cache anterior claramente identificado como desatualizado pode ser exibido.
 
+A tabela do Relatório de vendas — Diretoria usa paginação para limitar a serialização do
+Streamlit/Arrow; indicadores, filtros e exportação continuam considerando todo o resultado filtrado.
+
 ## Dados e cache
 
 A aplicação faz uma carga ampla agregada do BigQuery no máximo uma vez por dia e salva em `cache/`. Filtros e telas usam essa base local. O botão **Atualizar dados agora** é a única exceção deliberada. As datas padrão são de 1º de janeiro até hoje e o mesmo intervalo do ano anterior; elas nunca ficam fixas em 2025/2026.

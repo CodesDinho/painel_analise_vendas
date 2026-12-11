@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from math import ceil
 
 import pandas as pd
 
@@ -30,6 +31,19 @@ def periodo_por_meses(hoje: date, meses: int) -> tuple[date, date]:
 
 def quantidade_meses(inicio: date, fim: date) -> int:
     return (fim.year - inicio.year) * 12 + fim.month - inicio.month + 1
+
+
+def paginar_dataframe(
+    dados: pd.DataFrame, pagina: int, linhas_por_pagina: int,
+) -> tuple[pd.DataFrame, int]:
+    """Retorna uma fatia para exibição sem serializar o relatório inteiro."""
+    if linhas_por_pagina <= 0:
+        raise ValueError("A quantidade de linhas por página deve ser positiva.")
+
+    total_paginas = max(1, ceil(len(dados) / linhas_por_pagina))
+    pagina_valida = min(max(1, pagina), total_paginas)
+    inicio = (pagina_valida - 1) * linhas_por_pagina
+    return dados.iloc[inicio:inicio + linhas_por_pagina], total_paginas
 
 
 def validar_periodo(inicio: date, fim: date, hoje: date) -> str | None:

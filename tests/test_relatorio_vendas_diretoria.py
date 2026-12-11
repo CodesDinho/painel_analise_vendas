@@ -10,7 +10,7 @@ from openpyxl import load_workbook
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from analises_extras.relatorio_vendas_diretoria.calculos import (
-    calcular_resumo, data_limite_disponivel, periodo_padrao, periodo_por_meses,
+    calcular_resumo, data_limite_disponivel, paginar_dataframe, periodo_padrao, periodo_por_meses,
     validar_periodo, validar_periodo_autorizado,
 )
 from analises_extras.relatorio_vendas_diretoria.exportacoes import exportar_excel
@@ -18,6 +18,16 @@ from analises_extras.relatorio_vendas_diretoria.consultas import SQL_RELATORIO
 
 
 class RelatorioVendasDiretoriaTest(unittest.TestCase):
+    def test_paginacao_limita_somente_as_linhas_exibidas(self):
+        dados = pd.DataFrame({"valor": range(1201)})
+
+        pagina, total_paginas = paginar_dataframe(dados, pagina=2, linhas_por_pagina=500)
+
+        self.assertEqual(total_paginas, 3)
+        self.assertEqual(len(pagina), 500)
+        self.assertEqual(pagina.iloc[0]["valor"], 500)
+        self.assertEqual(pagina.iloc[-1]["valor"], 999)
+
     def test_tipo_48_so_entra_pela_fonte_separada_e_com_autorizacao(self):
         self.assertIn("topsystem_silver.pedidos_48", SQL_RELATORIO)
         self.assertIn("WHERE @incluir_tipo_48", SQL_RELATORIO)
