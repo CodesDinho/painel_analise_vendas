@@ -48,7 +48,9 @@ from bloqueios_temporarios import (
     listar_operacoes, normalizar_clientes as normalizar_clientes_bloqueios,
     preparar_liberacao, preparar_reaplicacao,
 )
-from analises_extras.registro import ANALISES_EXTRAS, obter_analise_extra
+from analises_extras.registro import (
+    ANALISES_EXTRAS, RELATORIOS_DIRETORIA, obter_analise_extra,
+)
 from dados import (
     CACHE_VERSION, INDUSTRIAS, TIPOS_ESTABELECIMENTO_EXTRAS_RANKING,
     TIPOS_ESTABELECIMENTO_KEY_OFF, TIPOS_ESTABELECIMENTO_KEY_ON,
@@ -3052,6 +3054,18 @@ with st.sidebar:
             analise.titulo,
             analise.destino,
             f"menu_extra_{analise.chave}",
+        )
+
+    grupo_diretoria = st.expander(
+        "Relatórios Diretoria",
+        expanded=True,
+    )
+    for relatorio in RELATORIOS_DIRETORIA:
+        botao_menu(
+            grupo_diretoria,
+            relatorio.titulo,
+            relatorio.destino,
+            f"menu_diretoria_{relatorio.chave}",
         )
 
     st.divider()

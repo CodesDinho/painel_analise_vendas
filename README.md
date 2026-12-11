@@ -106,6 +106,41 @@ página falhar, apenas um cache anterior claramente identificado como desatualiz
 A tabela do Relatório de vendas — Diretoria usa paginação para limitar a serialização do
 Streamlit/Arrow; indicadores, filtros e exportação continuam considerando todo o resultado filtrado.
 
+O grupo **Relatórios Diretoria** reúne a Central de vendas e o relatório **Vendedores e carteira**.
+Este último apresenta a posição comercial atual, hierarquia, filial, rotas e quantidade de clientes
+ativos vinculados, com seleção de movimentações limitada a 12 meses. Vínculo empregatício, data de
+desligamento e histórico de trocas de equipe permanecem identificados como indisponíveis até que a
+T.I. defina uma origem auditável no Top System.
+
+O mesmo grupo também contém os relatórios **R1 Vendas por cliente × produto × mês**, **R2 Cadastro de
+clientes**, **R3 Vendedores e carteira** e **R4 Pedidos por cliente × mês**. R1, R2 e R4 são baseados
+nas consultas compartilhadas R1, R2 e `r4 Everson`; esta última conserva o nome de origem, mas é o R4
+na numeração final definida pela Diretoria. Os relatórios transacionais consultam diretamente no BigQuery períodos
+de 1, 3, 6 ou 12 meses; o cadastro de clientes representa a posição atual. O item **9 Cadastro de
+produtos (complemento)** consulta o Top System, aceita o cliente ou a tabela de preço como perfil,
+mantém uma linha por produto e calcula o preço equivalente a 750 ml quando a descrição contém volume
+explícito. O campo cadastral `PRODUTO.VOLUME` não é usado como mililitros porque representa volume
+logístico no Top.
+
+No relatório **R4 Pedidos por cliente × mês**, a fonte considera somente CFOPs de venda, conforme
+validação do Kewin. Por isso, devoluções não entram nesse relatório; pedidos, notas, SKUs e valores
+representam exclusivamente vendas faturadas válidas. Essa exceção aparece na legenda da tela e na
+aba `Regras aplicadas` da exportação. A limitação de filiais das movimentações aplica-se a R1 e R4;
+R2 restringe a posição cadastral aos clientes atendidos pelas filiais 3 a 9. R9 oferece somente
+perfis/tabelas de preço das filiais 3 a 9, e R3 restringe a posição comercial às mesmas filiais.
+Filiais 1, 2, 10 e quaisquer outras ficam fora dos cinco relatórios.
+
+No relatório **R1 Vendas por cliente × produto × mês**, entram somente as filiais 3 a 9, todas as
+equipes são preservadas — inclusive a equipe 10, EXTRA — e pedidos tipo 48 ficam fora. A entrega
+contém venda líquida e custo total em reais, sem margem calculada; a Diretoria calcula a margem como
+`(venda - custo) / venda`. Não há tratamento adicional de impostos.
+
+As telas R1, R2, R3, R4 e R9 oferecem pacote CSV em UTF-8 com separador `;`, decimal com vírgula,
+datas `AAAA-MM-DD`, códigos como texto e arquivo de regras. O utilitário
+`scripts/gerar_relatorios_diretoria.py` materializa a carga completa em `relatorios/`, dividindo R1
+e R4 por mês e gerando manifesto com quantidade de linhas, tamanho e SHA-256. Essa pasta é ignorada
+pelo Git e deve ser repassada somente pelo canal operacional autorizado.
+
 ## Dados e cache
 
 A aplicação faz uma carga ampla agregada do BigQuery no máximo uma vez por dia e salva em `cache/`. Filtros e telas usam essa base local. O botão **Atualizar dados agora** é a única exceção deliberada. As datas padrão são de 1º de janeiro até hoje e o mesmo intervalo do ano anterior; elas nunca ficam fixas em 2025/2026.
